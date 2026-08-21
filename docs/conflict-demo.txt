@@ -1,1 +1,1 @@
-Stage A conflict demonstration.
+Stage A conflict demonstration was resolved manually after comparing the two branch versions.
