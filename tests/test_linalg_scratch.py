@@ -1,0 +1,54 @@
+import numpy as np
+import pytest
+
+from src.linalg_scratch import matrix_multiply
+
+
+def test_matrix_multiply_2x2():
+    A = np.array([
+        [1, 2],
+        [3, 4]
+    ])
+
+    B = np.array([
+        [5, 6],
+        [7, 8]
+    ])
+
+    result = matrix_multiply(A, B)
+    expected = np.matmul(A, B)
+
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_matrix_multiply_3x3():
+    A = np.array([
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]
+    ])
+
+    B = np.array([
+        [9, 8, 7],
+        [6, 5, 4],
+        [3, 2, 1]
+    ])
+
+    result = matrix_multiply(A, B)
+    expected = np.matmul(A, B)
+
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_matrix_multiply_incompatible_shapes():
+    A = np.array([
+        [1, 2],
+        [3, 4]
+    ])
+
+    B = np.array([
+        [1, 2, 3]
+    ])
+
+    with pytest.raises(ValueError):
+        matrix_multiply(A, B)
