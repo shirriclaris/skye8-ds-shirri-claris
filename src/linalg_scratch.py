@@ -27,3 +27,20 @@ def matrix_multiply(A, B):
                 C[i, j] += A[i, k] * B[k, j]
 
     return C
+
+def transpose(A):
+    """
+    Return the transpose of a matrix.
+
+    If A has shape (m, n), the transpose has shape (n, m).
+    """
+    rows = A.shape[0]
+    cols = A.shape[1]
+
+    result = np.zeros((cols, rows))
+
+    for i in range(rows):
+        for j in range(cols):
+            result[j, i] = A[i, j]
+
+    return result

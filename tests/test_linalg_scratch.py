@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.linalg_scratch import matrix_multiply
+from src.linalg_scratch import matrix_multiply, transpose
 
 
 def test_matrix_multiply_2x2():
@@ -52,3 +52,27 @@ def test_matrix_multiply_incompatible_shapes():
 
     with pytest.raises(ValueError):
         matrix_multiply(A, B)
+
+def test_transpose_2x3():
+    A = np.array([
+        [1, 2, 3],
+        [4, 5, 6]
+    ])
+
+    result = transpose(A)
+    expected = np.transpose(A)
+
+    np.testing.assert_array_equal(result, expected)
+
+
+def test_transpose_3x2():
+    A = np.array([
+        [1, 2],
+        [3, 4],
+        [5, 6]
+    ])
+
+    result = transpose(A)
+    expected = np.transpose(A)
+
+    np.testing.assert_array_equal(result, expected)
