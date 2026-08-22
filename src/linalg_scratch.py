@@ -28,6 +28,7 @@ def matrix_multiply(A, B):
 
     return C
 
+
 def transpose(A):
     """
     Return the transpose of a matrix.
@@ -44,3 +45,37 @@ def transpose(A):
             result[j, i] = A[i, j]
 
     return result
+
+
+def determinant(A):
+    """
+    Calculate the determinant of a 2x2 or 3x3 matrix.
+    """
+    rows, cols = A.shape
+
+    if rows != cols:
+        raise ValueError("Determinant requires a square matrix.")
+
+    if rows == 2:
+        return (A[0, 0] * A[1, 1]) - (A[0, 1] * A[1, 0])
+
+    if rows == 3:
+        a = A[0, 0]
+        b = A[0, 1]
+        c = A[0, 2]
+
+        d = A[1, 0]
+        e = A[1, 1]
+        f = A[1, 2]
+
+        g = A[2, 0]
+        h = A[2, 1]
+        i = A[2, 2]
+
+        return (
+            a * (e * i - f * h)
+            - b * (d * i - f * g)
+            + c * (d * h - e * g)
+        )
+
+    raise ValueError("Only 2x2 and 3x3 matrices are supported.")
