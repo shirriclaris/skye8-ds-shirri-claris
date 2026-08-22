@@ -79,3 +79,46 @@ def determinant(A):
         )
 
     raise ValueError("Only 2x2 and 3x3 matrices are supported.")
+
+
+def inverse(A):
+    """
+    Calculate the inverse of a 2x2 or 3x3 matrix.
+    """
+    rows, cols = A.shape
+
+    if rows != cols:
+        raise ValueError("Inverse requires a square matrix.")
+
+    det = determinant(A)
+
+    if det == 0:
+        raise ValueError("Matrix is singular and has no inverse.")
+
+    if rows == 2:
+        result = np.array([
+            [A[1, 1], -A[0, 1]],
+            [-A[1, 0], A[0, 0]]
+        ])
+
+        return result / det
+
+    if rows == 3:
+        cofactors = np.zeros((3, 3))
+
+        for i in range(3):
+            for j in range(3):
+                minor = np.delete(
+                    np.delete(A, i, axis=0),
+                    j,
+                    axis=1
+                )
+
+                sign = (-1) ** (i + j)
+                cofactors[i, j] = sign * determinant(minor)
+
+        adjugate = transpose(cofactors)
+
+        return adjugate / det
+
+    raise ValueError("Only 2x2 and 3x3 matrices are supported.")

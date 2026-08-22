@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.linalg_scratch import matrix_multiply, transpose,determinant
+from src.linalg_scratch import matrix_multiply, transpose,determinant,inverse
 
 
 def test_matrix_multiply_2x2():
@@ -109,4 +109,37 @@ def test_determinant_non_square():
     ])
 
     with pytest.raises(ValueError):
-        determinant(A)
+        determinant(A) 
+def test_inverse_2x2():
+    A = np.array([
+        [4, 7],
+        [2, 6]
+    ])
+
+    result = inverse(A)
+    expected = np.linalg.inv(A)
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_inverse_3x3():
+    A = np.array([
+        [1, 2, 3],
+        [0, 4, 5],
+        [1, 0, 6]
+    ])
+
+    result = inverse(A)
+    expected = np.linalg.inv(A)
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_inverse_singular_matrix():
+    A = np.array([
+        [1, 2],
+        [2, 4]
+    ])
+
+    with pytest.raises(ValueError):
+        inverse(A)
