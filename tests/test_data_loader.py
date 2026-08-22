@@ -1,5 +1,8 @@
 from src.data_loader import load_data
 
 
-def test_load_data_exists():
-    assert load_data is not None
+def test_load_data():
+    df = load_data("data/sample.csv")
+
+    assert len(df) == 3
+    assert "name" in df.columns

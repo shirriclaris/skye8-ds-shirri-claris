@@ -1,10 +1,8 @@
-"""
-Data loading utilities for the project.
-"""
+import pandas as pd
 
 
-def load_data():
+def load_data(filepath):
     """
-    Placeholder function for loading project data.
+    Load a CSV file into a pandas DataFrame.
     """
-    pass
+    return pd.read_csv(filepath)
