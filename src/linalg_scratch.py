@@ -122,3 +122,21 @@ def inverse(A):
         return adjugate / det
 
     raise ValueError("Only 2x2 and 3x3 matrices are supported.")
+
+def projection(A, b):
+    """
+    Project vector b onto the column space of A.
+    """
+    At = transpose(A)
+
+    AtA = matrix_multiply(At, A)
+
+    AtA_inverse = inverse(AtA)
+
+    Atb = matrix_multiply(At, b.reshape(-1, 1))
+
+    x_hat = matrix_multiply(AtA_inverse, Atb)
+
+    b_hat = matrix_multiply(A, x_hat)
+
+    return b_hat.flatten()
