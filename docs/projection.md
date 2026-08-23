@@ -50,3 +50,19 @@ and:
 Aᵀr = 0
 
 Therefore, the residual is orthogonal to the column space of A.
+
+Residual Orthogonality
+
+The projection of b onto the column space of A is:
+
+b̂ = A(AᵀA)⁻¹Aᵀb
+
+The residual is:
+
+r = b - b̂
+
+The residual is orthogonal to the column space of A, which means:
+
+Aᵀr = 0
+
+This was verified numerically in the tests using a tolerance of 1e-10.
