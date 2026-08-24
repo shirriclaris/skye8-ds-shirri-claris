@@ -140,3 +140,84 @@ def projection(A, b):
     b_hat = matrix_multiply(A, x_hat)
 
     return b_hat.flatten()
+
+def gram_schmidt(A):
+    """
+    Orthonormalize the columns of A using Gram-Schmidt.
+    """
+    rows, cols = A.shape
+
+    Q = np.zeros((rows, cols))
+
+    for j in range(cols):
+        v = A[:, j].copy()
+
+        for i in range(j):
+            projection = np.dot(Q[:, i], A[:, j])
+            v = v - projection * Q[:, i]
+
+        norm = np.sqrt(np.dot(v, v))
+
+        if norm == 0:
+            raise ValueError("Columns are linearly dependent.")
+
+        Q[:, j] = v / norm
+
+    return Q
+
+def solve_linear_system(A, b):
+    """
+    Solve Ax = b using Gaussian elimination with partial pivoting.
+    No np.linalg functions are used.
+    """
+    A = A.astype(float).copy()
+    b = b.astype(float).reshape(-1, 1).copy()
+
+    n = A.shape[0]
+
+    if A.shape[1] != n:
+        raise ValueError("A must be square.")
+
+    if b.shape[0] != n:
+        raise ValueError("A and b have incompatible dimensions.")
+
+    # Forward elimination
+    for i in range(n):
+
+        # Find the row with the largest pivot
+        pivot_row = i
+
+        for r in range(i + 1, n):
+            if abs(A[r, i]) > abs(A[pivot_row, i]):
+                pivot_row = r
+
+        if abs(A[pivot_row, i]) < 1e-12:
+            raise ValueError("Matrix is singular or nearly singular.")
+
+        # Swap rows
+        if pivot_row != i:
+            A[[i, pivot_row]] = A[[pivot_row, i]]
+            b[[i, pivot_row]] = b[[pivot_row, i]]
+
+        # Eliminate entries below pivot
+        for r in range(i + 1, n):
+            factor = A[r, i] / A[i, i]
+
+            for c in range(i, n):
+                A[r, c] -= factor * A[i, c]
+
+            b[r, 0] -= factor * b[i, 0]
+
+    # Back substitution
+    x = np.zeros(n)
+
+    for i in range(n - 1, -1, -1):
+        total = 0.0
+
+        for j in range(i + 1, n):
+            total += A[i, j] * x[j]
+
+        x[i] = (b[i, 0] - total) / A[i, i]
+
+    return x
+
