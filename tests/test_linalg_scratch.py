@@ -7,6 +7,13 @@ from src.linalg_scratch import (
     determinant,
     inverse,
     projection,
+    gram_schmidt,
+    mse_gradient,
+    mse_loss,
+    bce_gradient,
+    bce_loss,
+    finite_difference_gradient,
+    pca_eigen,
 )
 
 
@@ -193,4 +200,164 @@ def test_projection_residual_is_orthogonal():
     )
 
 
-    
+def test_gram_schmidt_orthonormality():
+    A = np.array([
+        [1.0, 1.0, 0.0],
+        [1.0, 0.0, 1.0],
+        [0.0, 1.0, 1.0]
+    ])
+
+    Q = gram_schmidt(A)
+
+    np.testing.assert_allclose(
+        Q.T @ Q,
+        np.eye(A.shape[1]),
+        atol=1e-10
+    )
+
+
+def test_mse_gradient_against_finite_difference():
+    X = np.array([
+        [1.0, 2.0],
+        [1.0, 3.0],
+        [1.0, 4.0],
+        [1.0, 5.0]
+    ])
+
+    y = np.array([2.0, 3.0, 4.0, 5.0])
+    w = np.array([0.5, 1.2])
+
+    analytical = mse_gradient(X, y, w)
+
+    numerical = finite_difference_gradient(
+        mse_loss,
+        X,
+        y,
+        w
+    )
+
+    np.testing.assert_allclose(
+        analytical,
+        numerical,
+        atol=1e-5
+    )
+
+
+def test_mse_loss():
+    X = np.array([
+        [1.0, 2.0],
+        [1.0, 3.0],
+        [1.0, 4.0]
+    ])
+
+    y = np.array([2.0, 3.0, 4.0])
+    w = np.array([0.0, 1.0])
+
+    result = mse_loss(X, y, w)
+
+    expected = np.mean((X @ w - y) ** 2)
+
+    np.testing.assert_allclose(result, expected)
+
+
+def test_bce_gradient_against_finite_difference():
+    X = np.array([
+        [1.0, 0.5],
+        [1.0, 1.5],
+        [1.0, 2.5],
+        [1.0, 3.5]
+    ])
+
+    y = np.array([0.0, 0.0, 1.0, 1.0])
+    w = np.array([0.2, 0.7])
+
+    analytical = bce_gradient(X, y, w)
+
+    numerical = finite_difference_gradient(
+        bce_loss,
+        X,
+        y,
+        w
+    )
+
+    np.testing.assert_allclose(
+        analytical,
+        numerical,
+        atol=1e-5
+    )
+
+
+def test_bce_loss():
+    X = np.array([
+        [1.0, 0.5],
+        [1.0, 1.5],
+        [1.0, 2.5],
+        [1.0, 3.5]
+    ])
+
+    y = np.array([0.0, 0.0, 1.0, 1.0])
+    w = np.array([0.2, 0.7])
+
+    result = bce_loss(X, y, w)
+
+    assert result > 0
+    assert np.isfinite(result)
+
+
+def test_pca_eigen():
+    X = np.array([
+        [2.0, 1.0, 3.0],
+        [3.0, 2.0, 4.0],
+        [4.0, 4.0, 5.0],
+        [5.0, 3.0, 6.0],
+        [6.0, 5.0, 7.0]
+    ])
+
+    components, eigenvalues, X_centered = pca_eigen(X)
+
+    # PCA should return one component per feature.
+    assert components.shape == (3, 3)
+
+    # There should be one eigenvalue per component.
+    assert eigenvalues.shape == (3,)
+
+    # Centered data should have approximately zero mean.
+    np.testing.assert_allclose(
+        np.mean(X_centered, axis=0),
+        np.zeros(3),
+        atol=1e-10
+    )
+
+    # Principal components should be orthonormal.
+    np.testing.assert_allclose(
+        components.T @ components,
+        np.eye(3),
+        atol=1e-6
+    )
+
+    # Eigenvalues should be sorted from largest to smallest.
+    assert np.all(np.diff(eigenvalues) <= 0)
+
+    # Variances cannot be negative.
+    assert np.all(eigenvalues >= -1e-10)
+def test_pca_sign_handling():
+    X = np.array([
+        [1.0, 2.0],
+        [2.0, 4.0],
+        [3.0, 6.0],
+        [4.0, 8.0]
+    ])
+
+    components, _, _ = pca_eigen(X)
+
+    component = components[:, 0]
+    flipped = -component
+
+    similarity = abs(np.dot(component, flipped))
+
+    np.testing.assert_allclose(
+        similarity,
+        np.dot(component, component),
+        atol=1e-10
+    )
+
