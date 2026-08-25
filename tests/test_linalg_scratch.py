@@ -191,3 +191,6 @@ def test_projection_residual_is_orthogonal():
         np.zeros(A.shape[1]),
         atol=1e-10
     )
+
+
+    
