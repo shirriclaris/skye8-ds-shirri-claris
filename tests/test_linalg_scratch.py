@@ -361,3 +361,52 @@ def test_pca_sign_handling():
         atol=1e-10
     )
 
+def test_pca_against_sklearn():
+    from sklearn.decomposition import PCA
+
+    X = np.array([
+        [2.0, 1.0, 3.0],
+        [3.0, 2.0, 4.0],
+        [4.0, 4.0, 5.0],
+        [5.0, 3.0, 6.0],
+        [6.0, 5.0, 7.0]
+    ])
+
+    components_scratch, eigenvalues_scratch, _ = pca_eigen(X)
+
+    pca = PCA()
+    pca.fit(X)
+
+    components_sklearn = pca.components_.T
+    eigenvalues_sklearn = pca.explained_variance_
+
+    np.testing.assert_allclose(
+        eigenvalues_scratch,
+        eigenvalues_sklearn,
+        atol=1e-8
+    )
+
+    for i in range(components_scratch.shape[1]):
+        correlation = np.dot(
+            components_scratch[:, i],
+            components_sklearn[:, i]
+        )
+
+        assert np.isclose(
+            abs(correlation),
+            1.0,
+            atol=1e-6
+        )
+
+    for i in range(components_scratch.shape[1]):
+        if np.dot(
+            components_scratch[:, i],
+            components_sklearn[:, i]
+        ) < 0:
+            components_sklearn[:, i] *= -1
+
+    np.testing.assert_allclose(
+        components_scratch,
+        components_sklearn,
+        atol=1e-6
+    )
