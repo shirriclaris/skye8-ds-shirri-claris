@@ -1,6 +1,6 @@
-# Linear Algebra Notes
+ Linear Algebra Notes
 
-## Power Iteration
+ Power Iteration
 
 Power iteration is an iterative method for finding the eigenvector associated with the eigenvalue of largest magnitude.
 
@@ -24,7 +24,7 @@ A larger gap between the first and second eigenvalues generally produces faster 
 
 
 
-## Principal Component Analysis
+Principal Component Analysis
 
 PCA finds directions in the data that capture the greatest amount of variance.
 
